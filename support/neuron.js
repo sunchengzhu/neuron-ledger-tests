@@ -25,7 +25,7 @@ afterEach(async () => {
 async function openNeuron() {
   // 在读取 Neuron 的单例之前隔离钱包目录、后台扫描、硬件与网络。
   profile = fs.mkdtempSync(path.join(os.tmpdir(), 'neuron-ledger-'))
-  jest.doMock('electron', () => ({ app: { getPath: () => profile, getLocale: () => 'fr' } }))
+  jest.doMock('electron', () => ({ app: { getPath: () => profile, getLocale: () => 'en' } }))
   jest.doMock('wallet/src/utils/logger', () => ({
     info() {},
     error() {},
@@ -57,7 +57,10 @@ async function openNeuron() {
     readonly: true,
     remote: DEFAULT,
   })
-  const dir = require('wallet/src/services/settings').default.getInstance().getNodeDataPath()
+  const settings = require('wallet/src/services/settings').default.getInstance()
+  expect(settings.locale).toBe('en')
+  require('wallet/src/locales/i18n').changeLanguage(settings.locale)
+  const dir = settings.getNodeDataPath()
   fs.mkdirSync(dir, { recursive: true })
   fs.writeFileSync(path.join(dir, 'ckb_light.toml'), '[rpc]\nlisten_address = "127.0.0.1:9000"\n')
 

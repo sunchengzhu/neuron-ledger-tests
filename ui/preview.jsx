@@ -9,7 +9,7 @@ import Balance from 'components/Balance'
 import Table from 'widgets/Table'
 import 'styles/theme.scss'
 
-await i18n.changeLanguage('fr')
+await i18n.changeLanguage('en')
 const root = createRoot(document.getElementById('root'))
 
 function Preview({ shannon, hashes, ...event }) {

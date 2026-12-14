@@ -44,16 +44,16 @@ async function buildPreview() {
 async function check() {
   const frames = captureFrames()
   const expected = [
-    ['Connexion', '0', []],
-    ['échec de la synchronisation', '0', []],
-    ['échec de la synchronisation', '123', [paymentHash]],
-    ['échec de la synchronisation', '0', []],
+    ['Connecting', '0', []],
+    ['Synchronization failed', '0', []],
+    ['Synchronization failed', '123', [paymentHash]],
+    ['Synchronization failed', '0', []],
   ]
-  assert.equal(frames.length, expected.length, '应采集连接中、同步失败、切换至 Ledger、切回观察钱包四帧')
+  assert.equal(frames.length, expected.length, 'Expected four snapshots from the wallet switch test')
   await buildPreview()
   const app = await electron.launch({
     executablePath: require(path.join(neuron, 'node_modules/electron')),
-    args: [path.join(__dirname, 'host.js'), '--user-data-dir=' + profile],
+    args: [path.join(__dirname, 'host.js'), '--lang=en-US', '--user-data-dir=' + profile],
     env: { ...process.env, TEST_PROFILE: profile },
   })
   try {
@@ -67,12 +67,23 @@ async function check() {
       // 隐藏的提示框也有文本，核对用户实际看到的状态。
       assert.equal(await page.getByRole('status').innerText(), status)
       assert.ok(
+        await page.getByText('Balance:', { exact: true }).isVisible(),
+        'Expected the English balance label'
+      )
+      assert.ok(
         await page.locator('#balance').getByText(balance, { exact: true }).isVisible(),
-        `应显示 ${balance} CKB`
+        `Expected a balance of ${balance} CKB`
       )
       assert.deepEqual(await page.getByRole('cell').allInnerTexts(), hashes)
-      assert.equal(await page.getByText('Aucune activité récente').isVisible(), hashes.length === 0)
-      console.log(status, balance, 'CKB,', hashes.length, '笔交易')
+      assert.equal(
+        await page.getByText('No Recent Activities', { exact: true }).isVisible(),
+        hashes.length === 0
+      )
+      console.log(
+        `${status} | ${balance} CKB | ${hashes.length} ${
+          hashes.length === 1 ? 'transaction' : 'transactions'
+        }`
+      )
     }
     assert.deepEqual(errors, [])
   } finally {
