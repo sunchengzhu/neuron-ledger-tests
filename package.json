@@ -1,0 +1,14 @@
+{
+  "name": "neuron-ledger-tests",
+  "private": true,
+  "scripts": {
+    "setup": "git clone --depth 1 --branch v0.204.1 https://github.com/nervosnetwork/neuron.git neuron && cd neuron && HUSKY=0 ELECTRON_SKIP_BINARY_DOWNLOAD=1 yarn install --frozen-lockfile",
+    "test": "node run.js regression",
+    "repro": "node run.js repro",
+    "observe": "node run.js observe",
+    "ui": "node \"${NEURON_DIR:-neuron}/node_modules/electron/install.js\" && node ui/check.js"
+  },
+  "devDependencies": {
+    "playwright-core": "1.60.0"
+  }
+}
